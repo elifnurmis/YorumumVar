@@ -1,0 +1,42 @@
+@model IEnumerable<CosmeticReviewApp.Models.ProductSuggestion>
+@{
+    ViewData["Title"] = "Ürün Önerileri";
+}
+
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Ürün Önerileri</h1>
+    <a asp-action="Dashboard" class="text-gray-500 hover:underline">&larr; Panele Dön</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="p-8 bg-white rounded-lg shadow text-center text-gray-500">
+        Bekleyen öneri yok.
+    </div>
+}
+else
+{
+    <div class="grid gap-6">
+        @foreach (var item in Model)
+        {
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-purple-100">
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="text-lg font-bold text-gray-900">@item.ProductName</h3>
+                    <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded">@item.Brand</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-4">Öneren: @item.User.Username tarih: @item.CreatedAt.ToShortDateString()</p>
+                
+                <p class="text-gray-700 mb-6 bg-gray-50 p-3 rounded">@item.Description</p>
+
+                <div class="flex justify-end space-x-2">
+                    <form asp-action="RejectSuggestion" asp-route-id="@item.Id" method="post">
+                        <button type="submit" class="bg-red-100 text-red-700 px-4 py-2 rounded hover:bg-red-200 transition font-medium">Reddet</button>
+                    </form>
+                    <a asp-action="CreateProduct" asp-route-suggestionId="@item.Id" class="bg-green-100 text-green-700 px-4 py-2 rounded hover:bg-green-200 transition font-medium text-center">
+                        Onayla ve Düzenle
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,66 @@
+﻿@model IEnumerable<CosmeticReviewApp.Models.Product>
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<div class="text-center py-16 bg-gradient-to-r from-pink-50 to-white rounded-3xl mb-12">
+    <h1 class="text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
+        Gerçek <span class="text-primary">Güzelliği</span> Keşfedin
+    </h1>
+    <p class="text-xl text-gray-500 max-w-2xl mx-auto mb-8">
+        Gerçek kullanıcılardan dürüst yorumlar. Bir sonraki favori ürününüzü bulun veya kendi deneyiminizi paylaşın.
+    </p>
+    <div class="space-x-4">
+        <a asp-action="Products" class="inline-block bg-primary text-white px-8 py-3 rounded-full font-bold hover:bg-pink-400 transition transform hover:-translate-y-1 shadow-lg">
+            Ürünleri İncele
+        </a>
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <a asp-controller="Account" asp-action="Register" class="inline-block bg-white text-primary border-2 border-primary px-8 py-3 rounded-full font-bold hover:bg-pink-50 transition transform hover:-translate-y-1 shadow-lg">
+                Topluluğa Katıl
+            </a>
+        }
+    </div>
+</div>
+
+<div class="mb-12">
+    <div class="flex justify-between items-end mb-8">
+        <h2 class="text-3xl font-bold text-gray-800">Son Eklenenler</h2>
+        <a asp-action="Products" class="text-primary font-semibold hover:text-pink-600 flex items-center">
+            Tümünü Gör <span class="ml-1">→</span>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        @foreach (var item in Model)
+        {
+            <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col h-full">
+                <div class="h-48 overflow-hidden bg-gray-100 relative">
+                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/600x400/ffafcc/white?text=No+Image" : item.ImageUrl)" 
+                         alt="@item.Name" 
+                         class="w-full h-full object-cover transition transform hover:scale-105 duration-500" />
+                    <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-bold text-gray-600 shadow-sm">
+                        @item.Brand
+                    </div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">@item.Name</h3>
+                    <p class="text-gray-500 text-sm line-clamp-2 mb-4 flex-grow">@item.Description</p>
+                    
+                    <div class="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
+                        <div class="flex items-center text-yellow-400 text-sm">
+                            <span>★</span>
+                            <span class="ml-1 text-gray-600 font-medium">
+                                @(item.Reviews != null && item.Reviews.Any() ? item.Reviews.Average(r => r.Rating).ToString("0.0") : "Yeni")
+                            </span>
+                            <span class="text-gray-400 text-xs ml-1">(@(item.Reviews?.Count ?? 0))</span>
+                        </div>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="text-primary font-bold text-sm hover:underline">
+                            Değerlendirmeleri Oku
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

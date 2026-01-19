@@ -1,0 +1,76 @@
+@model IEnumerable<CosmeticReviewApp.Models.Review>
+@{
+    ViewData["Title"] = "Değerlendirmelerim";
+}
+
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-900">Değerlendirmelerim</h1>
+    <a asp-action="SuggestProduct" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition shadow-sm font-medium">
+        + Yeni Ürün Öner
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm" role="alert">
+        <p class="font-bold">Başarılı</p>
+        <p>@TempData["SuccessMessage"]</p>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100">
+        <div class="text-6xl mb-4">📝</div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Henüz herhangi bir değerlendirme yazmadınız</h3>
+        <p class="text-gray-500 mb-6">Denediğiniz ürünler hakkındaki düşüncelerinizi paylaşın!</p>
+        <a asp-controller="Home" asp-action="Products" class="inline-block bg-primary text-white px-6 py-2 rounded-lg font-bold hover:bg-pink-400 transition">
+            Ürünleri İncele
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid gap-6">
+        @foreach (var review in Model)
+        {
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 @(review.Status == CosmeticReviewApp.Models.ApprovalStatus.Approved ? "border-green-400" : review.Status == CosmeticReviewApp.Models.ApprovalStatus.Rejected ? "border-red-400" : "border-yellow-400")">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-1">
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@review.ProductId" class="hover:text-primary transition">
+                                @review.Product.Name
+                            </a>
+                        </h3>
+                        <p class="text-sm text-gray-500 mb-3">@review.Product.Brand</p>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                            @(review.Status == CosmeticReviewApp.Models.ApprovalStatus.Approved ? "bg-green-100 text-green-800" : 
+                              review.Status == CosmeticReviewApp.Models.ApprovalStatus.Rejected ? "bg-red-100 text-red-800" : 
+                              "bg-yellow-100 text-yellow-800")">
+                            @(review.Status == CosmeticReviewApp.Models.ApprovalStatus.Approved ? "Onaylandı" : 
+                              review.Status == CosmeticReviewApp.Models.ApprovalStatus.Rejected ? "Reddedildi" : "Beklemede")
+                        </span>
+                        <span class="text-xs text-gray-400 mt-1">@review.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center text-yellow-400 text-sm mb-3">
+                    @for (int i = 0; i < review.Rating; i++) { <span>★</span> }
+                    @for (int i = review.Rating; i < 5; i++) { <span class="text-gray-300">★</span> }
+                    <span class="ml-2 text-gray-600 font-semibold text-xs">(@review.Rating/5)</span>
+                </div>
+
+                <p class="text-gray-700 mb-4 bg-gray-50 p-4 rounded-lg italic border border-gray-100">"@review.Comment"</p>
+
+                @if (!string.IsNullOrEmpty(review.ImageUrl))
+                {
+                    <div class="mt-2">
+                        <img src="@review.ImageUrl" alt="Değerlendirme Fotoğrafı" class="h-20 w-20 object-cover rounded-md border shadow-sm" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

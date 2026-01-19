@@ -1,0 +1,39 @@
+@model CosmeticReviewApp.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="min-h-[80vh] flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg shadow-lg max-w-md w-full border-t-4 border-primary">
+        <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">Tekrar Hoşgeldiniz</h2>
+        
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-red-500 mb-4 text-sm bg-red-50 p-2 rounded"></div>
+            
+            <div class="mb-4">
+                <label asp-for="Username" class="block text-gray-700 font-semibold mb-2"></label>
+                <input asp-for="Username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition" placeholder="Kullanıcı adınızı girin" />
+                <span asp-validation-for="Username" class="text-red-500 text-sm"></span>
+            </div>
+
+            <div class="mb-6">
+                <label asp-for="Password" class="block text-gray-700 font-semibold mb-2"></label>
+                <input asp-for="Password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-red-500 text-sm"></span>
+            </div>
+
+            <button type="submit" class="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-pink-400 transition duration-300 shadow-md">
+                Giriş Yap
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-gray-600">
+            Hesabınız yok mu? 
+            <a asp-action="Register" class="text-primary font-bold hover:underline">Hesap oluştur</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

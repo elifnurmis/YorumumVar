@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Views",
+    "\\Views\\Admin",
+    "\\Views\\Home",
+    "\\Views\\Shared",
+    "\\Views\\User"
+  ],
+  "SelectedNode": "\\Views\\Admin\\Dashboard.cshtml",
+  "PreviewInSolutionExplorer": false
+}

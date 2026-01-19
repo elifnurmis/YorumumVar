@@ -1,0 +1,74 @@
+@model IEnumerable<CosmeticReviewApp.Models.Product>
+@{
+    ViewData["Title"] = !string.IsNullOrEmpty(ViewBag.CategoryName) ? ViewBag.CategoryName : 
+                        !string.IsNullOrEmpty(ViewBag.SearchTerm) ? $"\"{ViewBag.SearchTerm}\" Araması" : "Tüm Ürünler";
+}
+
+<div class="mb-8 p-8 bg-gradient-to-r from-pink-50 to-white rounded-2xl border border-pink-100 shadow-sm">
+    @if (!string.IsNullOrEmpty(ViewBag.CategoryName))
+    {
+        <div class="flex items-center text-sm text-gray-500 mb-2 font-medium">
+             <a asp-action="Index" class="hover:text-primary transition">Anasayfa</a>
+             <span class="mx-2">/</span>
+             <span class="text-primary">@ViewBag.CategoryName</span>
+        </div>
+        <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight">@ViewBag.CategoryName</h1>
+        <p class="text-gray-500 mt-2 text-lg">Bu kategorideki en popüler ürünleri ve kullanıcı değerlendirmelerini inceleyin.</p>
+    }
+    else if (!string.IsNullOrEmpty(ViewBag.SearchTerm))
+    {
+         <h1 class="text-3xl font-bold text-gray-900">"@ViewBag.SearchTerm" için sonuçlar</h1>
+         <p class="text-gray-500 mt-1">Arama kriterlerinize uygun ürünler listeleniyor.</p>
+    }
+    else
+    {
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Tüm Ürünler</h1>
+        <p class="text-gray-500">Büyüyen kozmetik ürün koleksiyonumuzu keşfedin</p>
+    }
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @foreach (var item in Model)
+    {
+        var approvedReviews = item.Reviews?.Where(r => r.Status == CosmeticReviewApp.Models.ApprovalStatus.Approved).ToList();
+        var averageRating = approvedReviews != null && approvedReviews.Any() ? approvedReviews.Average(r => r.Rating).ToString("0.0") : "-";
+        var reviewCount = approvedReviews?.Count ?? 0;
+        var averagePrice = approvedReviews != null && approvedReviews.Any(r => r.PricePaid.HasValue) 
+            ? approvedReviews.Where(r => r.PricePaid.HasValue).Average(r => r.PricePaid.Value).ToString("C2") 
+            : null;
+
+        <div class="bg-white rounded-lg shadow hover:shadow-lg transition duration-300 overflow-hidden border border-gray-100 flex flex-col group">
+            <div class="h-40 overflow-hidden bg-gray-100 relative">
+                 <span class="absolute top-2 right-2 bg-white/90 backdrop-blur text-xs font-bold px-2 py-1 rounded shadow-sm text-gray-700 z-10">
+                    @item.Brand
+                </span>
+                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/600x400/ffafcc/white?text=No+Image" : item.ImageUrl)" 
+                     alt="@item.Name" 
+                     class="w-full h-full object-cover transition transform group-hover:scale-105 duration-500" />
+            </div>
+            <div class="p-4 flex-grow flex flex-col">
+                <h3 class="text-lg font-bold text-gray-900 mb-1 leading-tight line-clamp-2">@item.Name</h3>
+                
+                <div class="mt-auto pt-4 space-y-2">
+                     @if (averagePrice != null)
+                    {
+                        <div class="text-xs text-gray-500">
+                            Ort. Fiyat: <span class="font-semibold text-gray-700">@averagePrice</span>
+                        </div>
+                    }
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-yellow-400 text-sm">
+                            <span class="mr-1">★</span>
+                            <span class="text-gray-900 font-bold">@averageRating</span>
+                            <span class="text-gray-400 text-xs ml-1">(@reviewCount)</span>
+                        </div>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="text-primary text-sm font-bold hover:text-pink-600 transition">
+                            İncele →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - YorumumVar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ffafcc',
+                        secondary: '#bde0fe',
+                        dark: '#cdb4db',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffafcc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff8fa3;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen font-sans text-gray-800">
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <a class="flex-shrink-0 flex items-center text-2xl font-bold text-primary tracking-tight hover:opacity-80 transition" asp-controller="Home" asp-action="Index">
+                        💄 YorumumVar
+                    </a>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <a class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "border-primary text-gray-900" : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700")" 
+                           asp-controller="Home" asp-action="Index">Anasayfa</a>
+                        <a class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Products" ? "border-primary text-gray-900" : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700")" 
+                           asp-controller="Home" asp-action="Products">Ürünler</a>
+                        
+                        @await Component.InvokeAsync("CategoryMenu")
+                        @if (User.IsInRole("Admin"))
+                        {
+                             <a class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium border-transparent text-pink-600 hover:text-pink-800" 
+                                asp-controller="Admin" asp-action="Dashboard">Yönetici Paneli</a>
+                        }
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <div class="flex items-center space-x-4">
+                            <div class="relative group">
+                                <button class="flex items-center text-sm font-medium text-gray-700 hover:text-primary focus:outline-none transition">
+                                    <span>@User.Identity.Name</span>
+                                    <svg class="ml-1 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                                <div class="absolute right-0 w-48 mt-2 origin-top-right bg-white border border-gray-200 divide-y divide-gray-100 rounded-md shadow-lg outline-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition duration-150 ease-in-out z-50">
+                                    <div class="py-1">
+                                        <a asp-controller="User" asp-action="MyReviews" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-primary">Değerlendirmelerim</a>
+                                        <a asp-controller="User" asp-action="SuggestProduct" class="block px-4 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-primary">Ürün Öner</a>
+                                    </div>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <div class="py-1">
+                                            <a asp-controller="Admin" asp-action="Dashboard" class="block px-4 py-2 text-sm text-pink-600 font-semibold hover:bg-pink-50">Yönetici Paneli</a>
+                                        </div>
+                                    }
+                                    <div class="py-1">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="w-full">
+                                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Çıkış Yap</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="space-x-4">
+                            <a asp-controller="Account" asp-action="Login" class="text-sm font-medium text-gray-500 hover:text-gray-900">Giriş Yap</a>
+                            <a asp-controller="Account" asp-action="Register" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-pink-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition">
+                                Kayıt Ol
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+        
+
+        <div class="bg-white border-b shadow-sm py-3">
+             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <form asp-controller="Home" asp-action="Search" method="get" class="relative">
+                    <input type="text" name="q" placeholder="Ürün, marka veya kategori ara..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition text-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </form>
+             </div>
+        </div>
+    </header>
+
+    <main role="main" class="flex-grow">
+        <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bg-white border-t mt-auto">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-gray-400 text-sm">
+                &copy; @DateTime.Now.Year - YorumumVar. Tüm hakları saklıdır.
+            </p>
+        </div>
+    </footer>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    
+    <script>
+        toastr.options = {
+            "closeButton": true,
+            "progressBar": true,
+            "positionClass": "toast-bottom-right",
+            "timeOut": "3000"
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <text>toastr.success('@TempData["SuccessMessage"]');</text>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <text>toastr.error('@TempData["ErrorMessage"]');</text>
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
